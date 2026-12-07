@@ -7,6 +7,7 @@
 [![Stargazers][stars-shield]][stars-url]
 [![Issues][issues-shield]][issues-url]
 [![project_license][license-shield]][license-url]
+[![Build Status](https://github.com/LoveDoLove/cloudreve-freebsd/actions/workflows/build.yml/badge.svg)](https://github.com/LoveDoLove/cloudreve-freebsd/actions/workflows/build.yml)
 
 <br />
 <div align="center">
@@ -14,15 +15,15 @@
     <img src="images/logo.png" alt="Logo" width="80" height="80">
   </a>
 
-<h3 align="center">Cloudreve FreeBSD Build Automation</h3>
+  <h3 align="center">Cloudreve FreeBSD Build Automation</h3>
 
   <p align="center">
-    Automated build and packaging scripts for Cloudreve on FreeBSD (amd64)
-    <br />
-    <a href="https://github.com/LoveDoLove/cloudreve-freebsd"><strong>Explore the docs »</strong></a>
+    Production-grade automated cross-compilation, asset bundling, and release CI/CD pipeline for <a href="https://github.com/cloudreve/Cloudreve">Cloudreve</a> on FreeBSD (amd64).
     <br />
     <br />
-    <a href="https://github.com/LoveDoLove/cloudreve-freebsd">View Demo</a>
+    <a href="docs/whitepaper.md"><strong>Read Whitepaper »</strong></a>
+    &middot;
+    <a href="README_zh.md">简体中文</a>
     &middot;
     <a href="https://github.com/LoveDoLove/cloudreve-freebsd/issues/new?labels=bug&template=bug-report---.md">Report Bug</a>
     &middot;
@@ -33,86 +34,112 @@
 <details>
   <summary>Table of Contents</summary>
   <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#usage">Usage</a></li>
+    <li><a href="#about-the-project">About The Project</a></li>
+    <li><a href="#core-features">Core Features</a></li>
+    <li><a href="#architecture--build-pipeline">Architecture & Build Pipeline</a></li>
+    <li><a href="#getting-started">Getting Started</a></li>
+    <li><a href="#usage--deployment">Usage & Deployment</a></li>
+    <li><a href="#documentation">Documentation</a></li>
+    <li><a href="#sponsorship">Sponsorship</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#license">License</a></li>
     <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
   </ol>
 </details>
 
 ## About The Project
 
-This project provides scripts and GitHub Actions workflows to automate the process of building and packaging the [Cloudreve](https://github.com/cloudreve/Cloudreve) cloud storage system for FreeBSD (amd64). It is not the main Cloudreve repository, but a community-maintained solution for producing up-to-date FreeBSD binaries and release packages.
+[Cloudreve](https://github.com/cloudreve/Cloudreve) is a robust, feature-rich cloud storage and file management system that supports multiple storage providers (local, OSS, S3, OneDrive, etc.). However, official releases do not natively provide pre-compiled binaries or automated CI packaging for **FreeBSD**.
 
-**Key Features:**
-
-- Automated cross-compilation of Cloudreve for FreeBSD (amd64)
-- GitHub Actions CI/CD for building, packaging, and releasing binaries
-- Easy-to-use build script (`build.sh`) for local or CI use
-- Packaging of frontend assets and backend into a single distributable archive
-- Community issue templates for bug reports and feature requests
+**Cloudreve FreeBSD Build Automation** bridges this gap. It provides a fully automated, reproducible cross-compilation toolchain and GitHub Actions pipeline that builds upstream Cloudreve and its React frontend for FreeBSD (`amd64`), packaging everything into a turnkey, production-ready release archive.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-### Built With
+## Core Features
 
-- [Go](https://golang.org/)
-- [GitHub Actions](https://github.com/features/actions)
-- [Cloudreve (Upstream)](https://github.com/cloudreve/Cloudreve)
+- 🚀 **Automated Cross-Compilation**: Cross-compiles Go backend with CGO enabled (`CGO_ENABLED=1`) targeting FreeBSD 14.1/15.1 via Clang sysroot injection.
+- 🎨 **Frontend Integration**: Automatically clones, builds (`yarn`), optimizes, and bundles the modern Cloudreve React frontend assets into `go:embed`.
+- ⚙️ **CI/CD Release Pipeline**: Fully automated GitHub Actions workflow (`build.yml`) that triggers daily or on-demand, fetches the latest upstream Cloudreve tags, builds binaries, generates release tarballs, and publishes GitHub releases automatically.
+- 📦 **Turnkey Artifacts**: Produces self-contained `cloudreve-freebsd-amd64.tar.gz` packages containing both the compiled binary and static assets.
+- 📖 **Comprehensive Documentation**: Detailed whitepapers, build pipeline guides, and FreeBSD service deployment manuals.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Architecture & Build Pipeline
+
+```
+ ┌──────────────────────┐       ┌──────────────────────┐
+ │   Cloudreve Source   │       │   Cloudreve Frontend │
+ └──────────┬───────────┘       └──────────┬───────────┘
+            │                              │
+            ▼                              ▼
+ ┌──────────────────────┐       ┌──────────────────────┐
+ │ Go Compilation (CGO) │       │    Yarn Production   │
+ │   GOOS=freebsd       │       │    Build (assets)    │
+ └──────────┬───────────┘       └──────────┬───────────┘
+            │                              │
+            └───────────► ┌────────────────┴───────────┐
+                          │   Packaging & Bundling     │
+                          │   (assets.zip + binary)    │
+                          └────────────┬───────────────┘
+                                       │
+                                       ▼
+                          ┌────────────────────────────┐
+                          │  FreeBSD Release Archive   │
+                          │ cloudreve-freebsd-amd64.tgz│
+                          └────────────────────────────┘
+```
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Getting Started
 
-To build Cloudreve for FreeBSD locally or contribute to this automation, follow these steps.
-
 ### Prerequisites
 
-- Go (latest recommended)
-- Bash shell (for `build.sh`)
-- FreeBSD 14.1+ sysroot (downloaded automatically in CI, see workflow)
-- Clang cross-compiler targeting FreeBSD amd64
-- Git
+To build Cloudreve for FreeBSD locally:
+- **Go** (latest stable)
+- **Clang** cross-compiler targeting FreeBSD (`x86_64-unknown-freebsd14.1`)
+- **FreeBSD base sysroot** (extracted to `/opt/freebsd`)
+- **Git** & **Zip**
 
-### Installation
+### Quick Build
 
-1. Clone this repository:
+1. Clone the repository:
    ```sh
    git clone https://github.com/LoveDoLove/cloudreve-freebsd.git
    cd cloudreve-freebsd
    ```
-2. Ensure you have Go and Clang cross-compiler for FreeBSD installed.
-3. (Optional) Download or build the latest frontend assets and place `assets.zip` in the project root.
-4. Run the build script:
+2. Ensure frontend assets (`assets.zip`) are placed in the project root or `application/statics/`.
+3. Run the build script:
    ```sh
    bash build.sh
    ```
-   The script will fetch dependencies, set up environment variables, and build the Cloudreve binary for FreeBSD.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-## Usage
+## Usage & Deployment
 
-- After running `build.sh`, the resulting `cloudreve` binary (for FreeBSD amd64) will be in the project directory.
-- The script also packages frontend assets if `assets.zip` is present.
-- For automated builds and releases, see the GitHub Actions workflows in `.github/workflows/`.
-- The produced tarball (`cloudreve-freebsd-amd64.tar.gz`) contains the binary and static assets, ready for deployment on FreeBSD systems.
+1. Download the latest `cloudreve-freebsd-amd64.tar.gz` from the [Releases](https://github.com/LoveDoLove/cloudreve-freebsd/releases) page.
+2. Extract onto your FreeBSD target system:
+   ```sh
+   tar -xzf cloudreve-freebsd-amd64.tar.gz -C /usr/local/cloudreve
+   ```
+3. Configure and run as a service. See [FreeBSD Deployment Guide](docs/deployment.md) for detailed `rc.d` script setup and database configuration.
 
-_For more details, see the [Cloudreve documentation](https://github.com/cloudreve/Cloudreve#readme)._
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Documentation
+
+Explore our structured documentation in the `docs/` directory:
+- 📖 [Project Whitepaper (English)](docs/whitepaper.md) | [中文白皮书](docs/whitepaper_zh.md)
+- ⚙️ [Build & Cross-Compilation Pipeline Guide](docs/build-pipeline.md)
+- 🚀 [FreeBSD Service Deployment Guide](docs/deployment.md)
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+## Sponsorship
+
+This project is proudly supported by [ZMTO](https://www.zmto.com) as part of their open-source VPS program. We extend our sincere gratitude to ZMTO for their valuable infrastructure resources and commitment to empowering open-source innovation.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -120,19 +147,7 @@ _For more details, see the [Cloudreve documentation](https://github.com/cloudrev
 
 Contributions are welcome! Please use the provided issue templates for bug reports and feature requests. Fork the repo, create a feature branch, and submit a pull request.
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-### Top contributors:
-
-<a href="https://github.com/LoveDoLove/cloudreve-freebsd/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=LoveDoLove/cloudreve-freebsd" alt="contrib.rocks image" />
-</a>
 
 ## License
 
@@ -148,20 +163,6 @@ Project Link: [https://github.com/LoveDoLove/cloudreve-freebsd](https://github.c
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-## Sponsorship
-
-This project is proudly supported by [ZMTO](https://www.zmto.com) as part of their open-source VPS program. We extend our sincere gratitude to ZMTO for their valuable resources and commitment to empowering open-source innovation.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-## Acknowledgments
-
-- [Cloudreve](https://github.com/cloudreve/Cloudreve)
-- [Best-README-Template](https://github.com/othneildrew/Best-README-Template)
-- [GitHub Actions](https://github.com/features/actions)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
 <!-- MARKDOWN LINKS & IMAGES -->
 
 [contributors-shield]: https://img.shields.io/github/contributors/LoveDoLove/cloudreve-freebsd.svg?style=for-the-badge
@@ -174,4 +175,3 @@ This project is proudly supported by [ZMTO](https://www.zmto.com) as part of the
 [issues-url]: https://github.com/LoveDoLove/cloudreve-freebsd/issues
 [license-shield]: https://img.shields.io/github/license/LoveDoLove/cloudreve-freebsd.svg?style=for-the-badge
 [license-url]: https://github.com/LoveDoLove/cloudreve-freebsd/blob/main/LICENSE
-[product-screenshot]: images/logo.png
